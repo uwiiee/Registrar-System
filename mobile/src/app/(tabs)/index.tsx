@@ -13,6 +13,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { syncAppointmentReminders} from "@/lib/reminders";
 
 const COLORS = {
   primary: "#5B4FE5",
@@ -87,6 +88,7 @@ const fetchData = async () => {
         new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
     );
     setRecentAppointment(sortedAppointments[0] || null);
+    if (user?.role === "student") syncAppointmentReminders(appointmentsRes.data);
   } catch (err: any) {
     console.log("DASHBOARD FETCH ERROR:", err.response?.status, err.response?.data, err.message);
     setError("Could not load your dashboard.");

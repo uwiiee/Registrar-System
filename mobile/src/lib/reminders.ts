@@ -28,17 +28,17 @@ type ReminderAppointment = {
 
 const setupChannel = async () => {
   if (Platform.OS !== "android") return;
-  await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-    name: "Appointment reminders",
-    importance: Notifications.AndroidImportance.MAX,
-    sound: "default",
-    vibrationPattern: [0, 500, 250, 500],
-    // play on the alarm volume so it is harder to miss
-    audioAttributes: {
-      usage: Notifications.AndroidAudioUsage.ALARM,
-      contentType: Notifications.AndroidAudioContentType.SONIFICATION,
-    },
-  });
+  try {
+    await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+      name: "Appointment reminders",
+      importance: Notifications.AndroidImportance.MAX,
+      sound: "default",
+      vibrationPattern: [0, 500, 250, 500],
+    });
+  } catch (err) {
+    // a channel problem should never block the reminders themselves
+    console.log("CHANNEL SETUP ERROR:", err);
+  }
 };
 
 const ensurePermission = async () => {

@@ -33,18 +33,29 @@ type Service = {
   department: string;
 };
 
-// Earliest bookable day: tomorrow (same rule as before — no same-day booking)
-const getTomorrow = () => {
+// Booking rules — change these two values as the client decides.
+// ALLOW_SAME_DAY: students may book for today (lets reminders be tested any time)
+// ENFORCE_OFFICE_HOURS: only 8:00–12:00 and 1:00–4:30 PM are accepted
+const ALLOW_SAME_DAY = true;
+const ENFORCE_OFFICE_HOURS = false;
+
+// Earliest bookable day: today, or tomorrow when same-day booking is off
+const getEarliestDate = () => {
   const d = new Date();
-  d.setDate(d.getDate() + 1);
+  if (!ALLOW_SAME_DAY) d.setDate(d.getDate() + 1);
   d.setHours(0, 0, 0, 0);
   return d;
 };
 
-// Default time shown in the picker: 9:00 AM
+// Default time shown in the picker: 10 minutes from now for same-day booking,
+// otherwise 9:00 AM
 const getDefaultTime = () => {
   const t = new Date();
-  t.setHours(9, 0, 0, 0);
+  if (ALLOW_SAME_DAY) {
+    t.setTime(Date.now() + 10 * 60 * 1000);
+  } else {
+    t.setHours(9, 0, 0, 0);
+  }
   return t;
 };
 
@@ -75,7 +86,7 @@ export default function BookAppointmentScreen() {
   const [service, setService] = useState<Service | null>(null);
   const [loading, setLoading] = useState(true);
   const [step, setStep] = useState<"datetime" | "confirm">("datetime");
-  const [selectedDate, setSelectedDate] = useState<Date>(getTomorrow());
+  const [selectedDate, setSelectedDate] = useState<Date>(getEarliestDate());
   const [selectedTime, setSelectedTime] = useState<Date>(getDefaultTime());
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -99,7 +110,7 @@ export default function BookAppointmentScreen() {
     DateTimePickerAndroid.open({
       value: selectedDate,
       mode: "date",
-      minimumDate: getTomorrow(),
+      minimumDate: getEarliestDate(),
       onChange: (_event, date) => {
         if (date) setSelectedDate(date);
       },
@@ -116,12 +127,21 @@ export default function BookAppointmentScreen() {
     });
 
   const handleNext = () => {
-    if (!isWithinOfficeHours(selectedTime)) {
+    if (ENFORCE_OFFICE_HOURS && !isWithinOfficeHours(selectedTime)) {
       setError(
         "Please choose a time between 8:00 AM–12:00 PM or 1:00 PM–4:30 PM.",
       );
       return;
     }
+
+    // the chosen date + time must still be ahead of now
+    const chosen = new Date(selectedDate);
+    chosen.setHours(selectedTime.getHours(), selectedTime.getMinutes(), 0, 0);
+    if (chosen.getTime() <= Date.now()) {
+      setError("Please choose a time that hasn't passed yet.");
+      return;
+    }
+
     setError("");
     setStep("confirm");
   };
@@ -253,7 +273,7 @@ export default function BookAppointmentScreen() {
                   value={selectedDate}
                   mode="date"
                   display="inline"
-                  minimumDate={getTomorrow()}
+                  minimumDate={getEarliestDate()}
                   onChange={(_event, date) => {
                     if (date) setSelectedDate(date);
                   }}
@@ -288,9 +308,11 @@ export default function BookAppointmentScreen() {
                 />
               </View>
             )}
-            <Text style={styles.hoursHint}>
-              Office hours: 8:00 AM–12:00 PM and 1:00 PM–4:30 PM
-            </Text>
+            {ENFORCE_OFFICE_HOURS && (
+              <Text style={styles.hoursHint}>
+                Office hours: 8:00 AM–12:00 PM and 1:00 PM–4:30 PM
+              </Text>
+            )}
 
             <Pressable style={styles.button} onPress={handleNext}>
               <Text style={styles.buttonText}>Next</Text>
