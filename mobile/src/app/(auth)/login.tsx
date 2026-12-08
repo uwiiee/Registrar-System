@@ -1,34 +1,44 @@
-import { useState } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet } from 'react-native';
-import { Link } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '@/context/AuthContext';
+import { useState } from "react";
+import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
+import { Link } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { useAuth } from "@/context/AuthContext";
 
 const COLORS = {
-  primary: '#5B4FE5',
-  background: '#F5F6FB',
-  card: '#FFFFFF',
-  border: '#E4E6F0',
-  text: '#1A1B25',
-  textMuted: '#8A8DA3',
-  error: '#E5484D',
+  primary: "#5B4FE5",
+  background: "#F5F6FB",
+  card: "#FFFFFF",
+  border: "#E4E6F0",
+  text: "#1A1B25",
+  textMuted: "#8A8DA3",
+  error: "#E5484D",
 };
 
 export default function LoginScreen() {
   const { login } = useAuth();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleLogin = async () => {
-    setError('');
+    setError("");
     setIsSubmitting(true);
     try {
       await login(email, password);
+      console.log('LOGIN OK');
     } catch (err: any) {
-      setError(err?.response?.data?.message || 'Login failed. Please try again.');
+      console.log(
+        "LOGIN ERROR:",
+        err.response?.status,
+        err.response?.data,
+        err.code,
+        err.message,
+      );
+      setError(
+        err?.response?.data?.message || "Login failed. Please try again.",
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -44,7 +54,12 @@ export default function LoginScreen() {
       <Text style={styles.subtitle}>School Services Made Easier</Text>
 
       <View style={styles.inputWrapper}>
-        <Ionicons name="mail-outline" size={20} color={COLORS.textMuted} style={styles.inputIcon} />
+        <Ionicons
+          name="mail-outline"
+          size={20}
+          color={COLORS.textMuted}
+          style={styles.inputIcon}
+        />
         <TextInput
           style={styles.input}
           placeholder="Email or Student ID"
@@ -57,7 +72,12 @@ export default function LoginScreen() {
       </View>
 
       <View style={styles.inputWrapper}>
-        <Ionicons name="lock-closed-outline" size={20} color={COLORS.textMuted} style={styles.inputIcon} />
+        <Ionicons
+          name="lock-closed-outline"
+          size={20}
+          color={COLORS.textMuted}
+          style={styles.inputIcon}
+        />
         <TextInput
           style={styles.input}
           placeholder="Password"
@@ -68,7 +88,7 @@ export default function LoginScreen() {
         />
         <Pressable onPress={() => setShowPassword(!showPassword)}>
           <Ionicons
-            name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+            name={showPassword ? "eye-off-outline" : "eye-outline"}
             size={20}
             color={COLORS.textMuted}
           />
@@ -83,7 +103,7 @@ export default function LoginScreen() {
         disabled={isSubmitting}
       >
         <Text style={styles.buttonText}>
-          {isSubmitting ? 'Logging in...' : 'Log In'}
+          {isSubmitting ? "Logging in..." : "Log In"}
         </Text>
       </Pressable>
 
@@ -101,35 +121,35 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
-    justifyContent: 'center',
+    justifyContent: "center",
     padding: 24,
   },
   logoCircle: {
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: '#EEEDFC',
-    alignSelf: 'center',
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: "#EEEDFC",
+    alignSelf: "center",
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: 16,
   },
   title: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: "700",
     color: COLORS.text,
-    textAlign: 'center',
+    textAlign: "center",
   },
   subtitle: {
     fontSize: 14,
     color: COLORS.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: 4,
     marginBottom: 32,
   },
   inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -155,18 +175,18 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
     height: 52,
     borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginTop: 6,
   },
   buttonText: {
-    color: '#fff',
-    fontWeight: '600',
+    color: "#fff",
+    fontWeight: "600",
     fontSize: 15,
   },
   footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
     marginTop: 24,
   },
   footerText: {
@@ -175,7 +195,7 @@ const styles = StyleSheet.create({
   },
   footerLink: {
     color: COLORS.primary,
-    fontWeight: '600',
+    fontWeight: "600",
     fontSize: 14,
   },
 });
