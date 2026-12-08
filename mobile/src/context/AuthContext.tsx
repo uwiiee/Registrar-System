@@ -1,12 +1,13 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { storage } from '../lib/storage';
-import api from '../lib/api';
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { storage } from "../lib/storage";
+import { cancelAllReminders } from '@/lib/reminders';
+import api from "../lib/api";
 
 type User = {
   _id: string;
   name: string;
   email: string;
-  role: 'student' | 'admin';
+  role: "student" | "admin";
   department: string;
 };
 
@@ -27,7 +28,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // On app start, check if we already have a saved user/token
   useEffect(() => {
     const loadUser = async () => {
-      const storedUser = await storage.getItem('user');
+      const storedUser = await storage.getItem("user");
       if (storedUser) {
         setUser(JSON.parse(storedUser));
       }
@@ -37,24 +38,25 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const login = async (email: string, password: string) => {
-    const res = await api.post('/auth/login', { email, password });
+    const res = await api.post("/auth/login", { email, password });
     const { token, ...userData } = res.data;
-    await storage.setItem('token', token);
-    await storage.setItem('user', JSON.stringify(userData));
+    await storage.setItem("token", token);
+    await storage.setItem("user", JSON.stringify(userData));
     setUser(userData);
   };
 
   const register = async (data: any) => {
-    const res = await api.post('/auth/register', data);
+    const res = await api.post("/auth/register", data);
     const { token, ...userData } = res.data;
-    await storage.setItem('token', token);
-    await storage.setItem('user', JSON.stringify(userData));
+    await storage.setItem("token", token);
+    await storage.setItem("user", JSON.stringify(userData));
     setUser(userData);
   };
 
   const logout = async () => {
-    await storage.deleteItem('token');
-    await storage.deleteItem('user');
+    await storage.deleteItem("token");
+    await storage.deleteItem("user");
+    await cancelAllReminders(); // the next person on this phone shouldn't get these
     setUser(null);
   };
 
@@ -69,7 +71,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
+    throw new Error("useAuth must be used within AuthProvider");
   }
   return context;
 };

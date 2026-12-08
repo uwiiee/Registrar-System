@@ -1,12 +1,31 @@
-import { Redirect, Stack } from 'expo-router';
-import { useAuth } from '@/context/AuthContext';
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
+import "@/lib/reminders"; // registers how reminders are shown while the app is open
 
-export default function AuthLayout() {
-  const { user } = useAuth();
+SplashScreen.preventAutoHideAsync();
 
-  if (user) {
-    return <Redirect href="/(tabs)" />;
+function RootLayoutNav() {
+  const { isLoading } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading) {
+      SplashScreen.hideAsync();
+    }
+  }, [isLoading]);
+
+  if (isLoading) {
+    return null; // splash screen stays visible until auth check finishes
   }
 
   return <Stack screenOptions={{ headerShown: false }} />;
+}
+
+export default function RootLayout() {
+  return (
+    <AuthProvider>
+      <RootLayoutNav />
+    </AuthProvider>
+  );
 }

@@ -24,7 +24,7 @@ export default function TabsLayout() {
         options={{
           title: "Home",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color} />
+            <Ionicons name="home-outline" size={size} color={color as string} />
           ),
         }}
       />
@@ -33,7 +33,7 @@ export default function TabsLayout() {
         options={{
           title: user.role === "admin" ? "Queue" : "Appointments",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="calendar-outline" size={size} color={color} />
+            <Ionicons name="calendar-outline" size={size} color={color as string} />
           ),
         }}
       />
@@ -42,7 +42,7 @@ export default function TabsLayout() {
         options={{
           title: "Departments",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="business-outline" size={size} color={color} />
+            <Ionicons name="business-outline" size={size} color={color as string} />
           ),
         }}
       />
@@ -51,7 +51,7 @@ export default function TabsLayout() {
         options={{
           title: "Announcements",
           tabBarIcon: ({ color, size }) => (
-            <Ionicons name="megaphone-outline" size={size} color={color} />
+            <Ionicons name="megaphone-outline" size={size} color={color as string} />
           ),
         }}
       />

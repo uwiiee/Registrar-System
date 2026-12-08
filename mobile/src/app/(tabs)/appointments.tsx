@@ -14,6 +14,7 @@ import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { syncAppointmentReminders } from "@/lib/reminders";
 
 const COLORS = {
   primary: "#5B4FE5",
@@ -71,6 +72,8 @@ export default function AppointmentsScreen() {
       const res = await api.get(endpoint);
       const list = isStaff ? res.data.map((q: any) => q.appointment) : res.data;
       setAppointments(list);
+      // students get a phone reminder 5 and 1 minute before each appointment
+      if (!isStaff) syncAppointmentReminders(list);
     } catch (err) {
       setError("Could not load appointments.");
     }
@@ -147,7 +150,7 @@ export default function AppointmentsScreen() {
           <Text style={styles.title}>{isStaff ? "Queue" : "Appointments"}</Text>
           <Text style={styles.subtitle}>
             {isStaff
-              ? "Today's queue, ordered by time"
+              ? "Live queue, ordered by priority and deadline"
               : "Book and manage your appointments"}
           </Text>
 
@@ -223,7 +226,7 @@ export default function AppointmentsScreen() {
 
           {isStaff && (
             <Text style={styles.sectionTitle}>
-              {upcoming.length} waiting — ordered by time
+              {upcoming.length} waiting — ordered by priority
             </Text>
           )}
 
@@ -258,6 +261,11 @@ export default function AppointmentsScreen() {
               <Text style={styles.cardMeta}>
                 {new Date(item.preferredDate).toLocaleDateString()}
               </Text>
+            </View>
+          )}
+          {isStaff && item.priorityTier === "urgent" && (
+            <View style={styles.urgentTag}>
+              <Text style={styles.urgentText}>Urgent</Text>
             </View>
           )}
         </View>
